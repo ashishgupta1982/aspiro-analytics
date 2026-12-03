@@ -93,11 +93,15 @@ export function startAnalytics({ app, key = SUITE_KEY, allowLocalhost = false })
  * Call once in _app, inside <SessionProvider>. Starts PostHog, then follows
  * the session: the account id after sign-in, a fresh anonymous id after
  * sign-out. `internal` marks Ash's own use so it can be filtered out; it
- * defaults to the session's `isAdmin`.
+ * defaults to the session's `isAdmin`. `properties` ride on every event while
+ * signed in, e.g. { role: 'teacher' }: categories only, never a name, email or
+ * anything a person typed. They go on sign-out.
  */
-export function useAnalytics({ app, key = SUITE_KEY, internal, allowLocalhost = false } = {}) {
+export function useAnalytics({ app, key = SUITE_KEY, internal, properties, allowLocalhost = false } = {}) {
   const { data: session, status } = useSession();
   const identified = useRef(null);
+  const extraKeys = useRef([]);
+  const extra = JSON.stringify(properties || {});
 
   useEffect(() => {
     startAnalytics({ app, key, allowLocalhost });
@@ -113,15 +117,20 @@ export function useAnalytics({ app, key = SUITE_KEY, internal, allowLocalhost = 
         posthog.identify(userId, { internal: isInternal });
         identified.current = userId;
       }
-      posthog.register({ internal: isInternal });
+      const props = Object.fromEntries(Object.entries(JSON.parse(extra)).filter(([, v]) => v != null));
+      const gone = extraKeys.current.filter((k) => !(k in props));
+      gone.forEach((k) => posthog.unregister(k));
+      extraKeys.current = Object.keys(props);
+      posthog.register({ internal: isInternal, ...props });
     } else if (identified.current) {
       // Signed out: forget the person. reset() also drops the base
-      // properties, so they go back on.
+      // properties (and any `properties`), so only the base go back on.
       posthog.reset();
       registerBase(app);
       identified.current = null;
+      extraKeys.current = [];
     }
-  }, [status, userId, isInternal, app]);
+  }, [status, userId, isInternal, app, extra]);
 }
 
 /**

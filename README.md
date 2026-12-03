@@ -45,7 +45,9 @@ Foundations-Architecture → Analytics.
 
    `app` is the app's id in Command Center's `config/projects.json`.
    `internal` marks Ash's own use for filtering; it defaults to the session's
-   `isAdmin`.
+   `isAdmin`. `properties` ride on every event while signed in, for a
+   category the app knows, e.g. `{ role: session?.user?.role }`; never a name,
+   email or anything typed.
 
 5. **Key actions**: `track('puzzle finished', { result: 'solved' })`. Name
    them in the past tense with spaces. Properties describe the action, never

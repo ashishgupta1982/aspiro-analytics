@@ -96,9 +96,13 @@ export function startAnalytics({ app, key = SUITE_KEY, allowLocalhost = false })
  * defaults to the session's `isAdmin`. `properties` ride on every event while
  * signed in, e.g. { role: 'teacher' }: categories only, never a name, email or
  * anything a person typed. They go on sign-out.
+ *
+ * `account` is for an app whose sign-in isn't only NextAuth (Vocabulary
+ * Builder's Teams sign-in has its own cookie): `{ loading, id }`, with `id`
+ * null when signed out. Given, it is followed instead of the NextAuth session.
  */
-export function useAnalytics({ app, key = SUITE_KEY, internal, properties, allowLocalhost = false } = {}) {
-  const { data: session, status } = useSession();
+export function useAnalytics({ app, key = SUITE_KEY, internal, properties, account, allowLocalhost = false } = {}) {
+  const { data: session, status: sessionStatus } = useSession();
   const identified = useRef(null);
   const extraKeys = useRef([]);
   const extra = JSON.stringify(properties || {});
@@ -107,7 +111,9 @@ export function useAnalytics({ app, key = SUITE_KEY, internal, properties, allow
     startAnalytics({ app, key, allowLocalhost });
   }, [app, key, allowLocalhost]);
 
-  const userId = session?.user?.id || null;
+  const own = account !== undefined;
+  const status = own ? (account?.loading ? 'loading' : 'known') : sessionStatus;
+  const userId = own ? (account?.id || null) : (session?.user?.id || null);
   const isInternal = typeof internal === 'boolean' ? internal : Boolean(session?.user?.isAdmin);
 
   useEffect(() => {

@@ -47,7 +47,9 @@ Foundations-Architecture → Analytics.
    `internal` marks Ash's own use for filtering; it defaults to the session's
    `isAdmin`. `properties` ride on every event while signed in, for a
    category the app knows, e.g. `{ role: session?.user?.role }`; never a name,
-   email or anything typed.
+   email or anything typed. An app with a sign-in besides NextAuth (Vocabulary
+   Builder's Teams) passes `account: { loading, id }` from its own session,
+   and that is followed instead.
 
 5. **Key actions**: `track('puzzle finished', { result: 'solved' })`. Name
    them in the past tense with spaces. Properties describe the action, never

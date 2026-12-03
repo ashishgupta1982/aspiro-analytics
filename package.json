@@ -1,6 +1,6 @@
 {
   "name": "@aspiro/analytics",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Shared product analytics (PostHog, EU) for the Aspiro app suite: page views, time spent, key actions, tied to the account id. Nothing stored on the device, no session replay.",
   "type": "module",
   "license": "MIT",

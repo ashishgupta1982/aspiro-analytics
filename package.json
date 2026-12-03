@@ -1,6 +1,6 @@
 {
   "name": "@aspiro/analytics",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Shared product analytics (PostHog, EU) for the Aspiro app suite: page views, time spent, key actions, tied to the account id. Nothing stored on the device, no session replay.",
   "type": "module",
   "license": "MIT",
@@ -10,7 +10,8 @@
   ],
   "exports": {
     ".": "./src/index.js",
-    "./next": "./src/next.js"
+    "./next": "./src/next.js",
+    "./server": "./src/server.js"
   },
   "dependencies": {
     "posthog-js": "^1.454.7"

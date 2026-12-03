@@ -56,6 +56,22 @@ Foundations-Architecture → Analytics.
    Interaction (analytics, linked to the user, not tracking) to its App
    Privacy answers.
 
+## Server events
+
+For what only the server sees. From server code, never a page:
+
+```js
+import { trackServer } from '@aspiro/analytics/server';
+trackServer('db clients opened', { app: 'vocabularybuilder' });
+```
+
+Sent only on Vercel, never awaited, never throws. No person: the distinct id is
+`server:<app>`. Each event carries `environment`, `region` and `deployment`.
+
+`db clients opened` is sent once when a Vercel copy first connects to MongoDB,
+from the app's `src/lib/mongodb.js`. It is how a MongoDB connection alert is
+traced to an app (`Command_Center/docs/mongo-connection-alert.md`).
+
 ## Apps using it
 
 Read the pins rather than trusting a list:

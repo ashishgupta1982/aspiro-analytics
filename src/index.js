@@ -27,10 +27,9 @@ import posthog from 'posthog-js';
 
 export const INGEST_PATH = '/ingest';
 
-// The suite's one PostHog project (EU, id 368077). A project key can only send
-// events and PostHog designs it to be public, so it lives here rather than in
-// eleven apps' Vercel settings. An app can still pass its own `key`.
-export const SUITE_KEY = 'phc_qJPbBsbNqHrULvft4M2PFAau6rQM7DkKJMnCD4S3u8R9';
+// The suite's one PostHog project key (./keys.js). An app can still pass its own `key`.
+import { SUITE_KEY } from './keys.js';
+export { SUITE_KEY };
 
 let started = false;
 

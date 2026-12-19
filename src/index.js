@@ -7,8 +7,8 @@ import posthog from 'posthog-js';
 // this; README.md is how to wire an app.
 //
 // What it does: page views (including tab changes, which are URL changes),
-// leaving a page (so time on a page and per visit can be worked out), the
-// app's own key actions through track(), and the account id after sign-in.
+// time on each page (`page time`, below), the app's own key actions through
+// track(), and the account id after sign-in.
 //
 // What it does not, by decision (2026-11-25, Ash):
 // - store anything on the device. `persistence: 'memory'` keeps PostHog's ids
@@ -48,6 +48,62 @@ function isLocalhost() {
   return h === 'localhost' || h === '127.0.0.1' || h === '[::1]' || h.endsWith('.localhost');
 }
 
+// ── time on a page ──────────────────────────────────────────────────────────
+// `page time` { path, seconds }: the seconds a page was on screen, sent when
+// the path changes and whenever the page is hidden (the iPhone app going to
+// the background, a tab switched away). PostHog's own `$pageleave` rarely
+// fires in the iPhone app, which is closed or backgrounded rather than left,
+// so it can't give time on a page. Only time on screen counts, and one
+// stretch counts at most MAX_STRETCH_MS, so a page left open overnight does
+// not read as hours of use. Nothing is stored: the clock lives in memory.
+const MAX_STRETCH_MS = 30 * 60_000;
+const timer = { path: null, ms: 0, since: null };
+
+function clockIn() {
+  timer.since = document.visibilityState === 'visible' ? Date.now() : null;
+}
+
+function clockOut() {
+  if (timer.since != null) timer.ms += Math.min(Date.now() - timer.since, MAX_STRETCH_MS);
+  timer.since = null;
+}
+
+function sendPageTime(hiding) {
+  clockOut();
+  const seconds = Math.round(timer.ms / 1000);
+  if (timer.path && seconds >= 1) {
+    posthog.capture('page time', { path: timer.path, seconds }, hiding ? { send_instantly: true, transport: 'sendBeacon' } : undefined);
+  }
+  timer.ms = 0;
+}
+
+function startPageTimer() {
+  timer.path = window.location.pathname;
+  clockIn();
+  const onPath = () => {
+    const path = window.location.pathname;
+    if (path === timer.path) return;
+    sendPageTime(false);
+    timer.path = path;
+    clockIn();
+  };
+  // Next's router moves with pushState/replaceState, which fire no event.
+  for (const fn of ['pushState', 'replaceState']) {
+    const original = window.history[fn];
+    window.history[fn] = function patched(...args) {
+      const out = original.apply(this, args);
+      onPath();
+      return out;
+    };
+  }
+  window.addEventListener('popstate', onPath);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') sendPageTime(true);
+    else clockIn();
+  });
+  window.addEventListener('pagehide', () => sendPageTime(true));
+}
+
 function registerBase(app) {
   posthog.register({ app, platform: platform() });
 }
@@ -85,6 +141,7 @@ export function startAnalytics({ app, key = SUITE_KEY, allowLocalhost = false })
     disable_external_dependency_loading: true,
   });
   registerBase(app);
+  startPageTimer();
   started = true;
   return true;
 }

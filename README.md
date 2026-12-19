@@ -1,8 +1,8 @@
 # @aspiro/analytics
 
 Product analytics for the Aspiro apps on PostHog's EU cloud. It records page
-views and tab changes, when people leave a page (so time spent can be worked
-out), each app's key actions, and the account id after sign-in. All the apps
+views and tab changes, the time each page was on screen (`page time`, sent when
+the page changes or the app goes to the background), each app's key actions, and the account id after sign-in. All the apps
 share one PostHog project, and every event carries `app` and `platform`
 (`web` or `ios`).
 

@@ -1,8 +1,6 @@
 # @aspiro/analytics
 
-Shared product analytics (PostHog, EU cloud) for the suite. Made on
-2026-11-25, before a second app used it, by Ash's decision: it was always going
-to be suite-wide.
+Shared product analytics (PostHog, EU cloud) for the suite.
 
 ## Read this first
 

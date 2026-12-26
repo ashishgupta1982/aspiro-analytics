@@ -16,7 +16,7 @@ Foundations-Architecture → Analytics.
    Vercel build):
 
    ```jsonc
-   "@aspiro/analytics": "https://github.com/ashishgupta1982/aspiro-analytics/archive/refs/tags/v0.1.0.tar.gz"
+   "@aspiro/analytics": "https://github.com/ashishgupta1982/aspiro-analytics/archive/refs/tags/vX.Y.Z.tar.gz"
    ```
 
 2. **next.config**: wrap the config and let Next compile the package.
